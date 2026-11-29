@@ -1,6 +1,13 @@
 # Team Presence Tracker
 
-# Start Servers
+## Pre-Setup
+
+- Create google app password for Email that sends the daily email
+- Create new Google Client ID in Google Cloud for google authentication
+- Create database with correct schemas
+- Create JWT Secret for token generation
+
+## Start Servers
 
 - Run Database
   - Win + R
@@ -20,7 +27,7 @@ cd backend
 node server.js
 ```
 
-# Implemented Features
+## Implemented Features
 - Create Account
   - Account creation using full name, email, and password
 - Login
@@ -38,7 +45,7 @@ node server.js
   - Displays hours balance for your account
   - Displays the history and status of time off requests submited
 
-# Possible Errors and Fix
+## Possible Errors and Fix
 
 - Google Authentication (Access Blocked: Authorization Error)
   - Create District Domain

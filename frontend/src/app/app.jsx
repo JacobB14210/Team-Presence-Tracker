@@ -4,8 +4,6 @@ import { Login, Time, Calendar, Create, Approve, Accounts } from '../components/
 function App() {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
-    console.log(currentUser);
-
     return (
         <Routes>
             {/* Assign path to each JSX component */}

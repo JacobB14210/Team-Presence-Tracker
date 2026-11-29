@@ -54,8 +54,6 @@ export function Approve() {
 
             const data = await response.json();
 
-            console.log(data);
-
             if (response.status === 200) {
                 // Remove the approved request from the pending list
                 setPendings((currentPendings) =>
@@ -88,8 +86,6 @@ export function Approve() {
             );
 
             const data = await response.json();
-
-            console.log(data);
 
             if (response.status === 200) {
                 // Remove the approved request from the pending list
