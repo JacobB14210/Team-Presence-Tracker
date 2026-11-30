@@ -299,7 +299,7 @@ async function checkEnoughHours(hoursToSubtract, reason, userID) {
                 });
             }
 
-            const availableHours = results[0].availableHours;
+            const availableHours = Number(results[0].availableHours);
 
             // Check whether the user has enough hours
             if (availableHours < hoursToSubtract) {
