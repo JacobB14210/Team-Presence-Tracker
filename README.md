@@ -6,6 +6,19 @@
 - Create new Google Client ID in Google Cloud for google authentication
 - Create database with correct schemas
 - Create JWT Secret for token generation
+- Build frontend and backend
+
+```
+cd frontend
+npm ci
+npm run build
+```
+
+```
+cd backend
+npm ci
+npm run build
+```
 
 ## Start Servers
 
@@ -24,7 +37,7 @@ npm run dev -- --host 0.0.0.0
 - Start Backend
 ```
 cd backend
-node server.js
+npm start
 ```
 
 ## Implemented Features

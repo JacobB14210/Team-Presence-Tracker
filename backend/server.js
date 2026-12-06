@@ -788,7 +788,7 @@ app.post("/login", async (req, res) => {
 
             return res.status(404).json({
                 success: false,
-                message: `User does not exist for email: ${email}`
+                message: "Incorrect email or password"
             });
         }
 
@@ -825,7 +825,7 @@ app.post("/login", async (req, res) => {
 
         return res.status(403).json({
             success: false,
-            message: "Password or email is incorrect"
+            message: "Incorrect email or password"
         });
     });
 });
@@ -871,7 +871,7 @@ app.post("/google-login", async (req, res) => {
                 
                 return res.status(404).json({
                     success: false,
-                    message: "User does not exist for the email"
+                    message: "Incorrect email or password"
                 });
             }
 
@@ -934,14 +934,14 @@ app.post("/create-account", async (req, res) => {
 
             return res.status(500).json({
                 success: false,
-                message: "Error checking for existing email"
+                message: "Error creating email"
             });
         }
 
         if (results.length > 0) {
             return res.status(409).json({
                 success: false,
-                message: "Email is already used"
+                message: "Error creating email"
             });
         }
 
