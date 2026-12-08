@@ -755,6 +755,16 @@ app.put("/update-hours", authenticateToken, requireAdmin, async (req, res) => {
     });
 });
 
+//TODO: Implement update request endpoint for updating time off requests in approved tab
+/**
+ * @route PUT /update-request
+ * 
+ * @description
+ */
+app.put("/update-request", authenticateToken, requireAdmin, async (req, res) => {
+
+})
+
 /**
  * @route POST /login
  * 

@@ -94,3 +94,15 @@
     background-color: #10069f;
     border: 2px solid #10069f;
 }
+
+.edit-button {
+    color: #000000;
+    background-color: #f9f9f9;
+    border: 2px solid #D8B34A;
+}
+
+.edit-button:hover {
+    color: #ffffff;
+    background-color: #10069f;
+    border: 2px solid #10069f;
+}
