@@ -35,7 +35,7 @@
     text-align: center;
 }
 
-.request {
+.requests-list .request {
     display: flex;
     flex-direction: row;
     align-items: center;
