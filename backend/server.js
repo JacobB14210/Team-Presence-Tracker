@@ -1203,7 +1203,7 @@ app.post("/approve-request", authenticateToken, requireAdmin, (req, res) => {
 
                         return res.status(200).json({
                             success: true,
-                            message: "Successfully approved time-off request"
+                            message: "Successfully approved time off request"
                         });
                     });
                 }
