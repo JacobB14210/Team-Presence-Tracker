@@ -11,7 +11,7 @@
     padding-bottom: 50px;
 }
 
-.pending-requests-container {
+.requests-container {
     border: 1px solid #ddd;
 
     width: 700px;
@@ -35,7 +35,7 @@
     text-align: center;
 }
 
-.pending-request {
+.request {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -51,16 +51,46 @@
     background-color: #f9f9f9;
 }
 
-.pending-request-info li {
+.request-info li {
     margin-bottom: 5px;
 }
 
-.approval-buttons {
+.request-info input {
+    border: 2px solid #10069F;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.request-info input:hover {
+    cursor: pointer;
+}
+
+.request-info input:focus {
+    border: 2px solid #10069F;
+    outline: none;
+}
+
+.request-info select {
+    border: 2px solid #10069F;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.request-info select:hover {
+    cursor: pointer;
+}
+
+.request-info select:focus {
+    border: 2px solid #10069F;
+    outline: none;
+}
+
+.buttons-container {
     display: flex;
     gap: 10px;
 }
 
-.approval-buttons button {
+.buttons-container button {
     border-radius: 6px;
     
     width: 100%;
@@ -72,36 +102,24 @@
     cursor: pointer;
 }
 
-.approve-button {
+.main-button {
     color: #000000;
     background-color: #D8B34A;
     border: none;
 }
 
-.approve-button:hover {
+.main-button:hover {
     color: #ffffff;
     background-color: #10069F;
 }
 
-.deny-button {
+.secondary-button {
     color: #000000;
     background-color: #f9f9f9;
     border: 2px solid #D8B34A;
 }
 
-.deny-button:hover {
-    color: #ffffff;
-    background-color: #10069f;
-    border: 2px solid #10069f;
-}
-
-.edit-button {
-    color: #000000;
-    background-color: #f9f9f9;
-    border: 2px solid #D8B34A;
-}
-
-.edit-button:hover {
+.secondary-button:hover {
     color: #ffffff;
     background-color: #10069f;
     border: 2px solid #10069f;

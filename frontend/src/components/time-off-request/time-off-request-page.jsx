@@ -91,6 +91,9 @@ export function Time() {
     const handleRequestOff = async (e) => {
         e.preventDefault();
 
+        console.log(startDate);
+        console.log(endDate);
+
         if (startDate == "" || endDate == "") {
             setMessage("Select a start date and end date");
             return;
@@ -131,8 +134,7 @@ export function Time() {
                     returnTime,
                     usedHours
                 })
-            }
-        );
+        });
 
         const data = await response.json();
 

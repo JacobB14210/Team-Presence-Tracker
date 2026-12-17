@@ -64,7 +64,7 @@ export function Accounts() {
             setMessage(data.message);
         }
         catch (error) {
-            console.error("Error updating hours:", error);
+            console.error("Error updating hours: ", error);
             setMessage("Failed to update hours");
         }
     };

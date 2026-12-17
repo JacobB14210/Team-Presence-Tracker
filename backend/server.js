@@ -39,7 +39,7 @@ const db = mysql.createConnection({ // Connect to the SQL Server
     host: process.env.SQL_HOST,
     user: process.env.SQL_USER,
     password: process.env.SQL_PASS,
-    database: process.env.SQL_DATABASE
+    database: process.env.SQL_DATABASE,
 });
 
 db.connect((err) => { // Checks for connection fail
@@ -554,7 +554,8 @@ app.get("/all-approved", authenticateToken, (req, res) => {
             time_off.leave_early,
             time_off.return_late,
             time_off.leave_time,
-            time_off.return_time
+            time_off.return_time,
+            time_off.total_hours
         FROM time_off
         JOIN users
             ON time_off.user_id = users.id
@@ -751,7 +752,7 @@ app.put("/update-hours", authenticateToken, requireAdmin, async (req, res) => {
         res.json({
             success: true,
             message: `Hours updated for ${name}`
-        })
+        });
     });
 });
 
@@ -762,8 +763,40 @@ app.put("/update-hours", authenticateToken, requireAdmin, async (req, res) => {
  * @description
  */
 app.put("/update-request", authenticateToken, requireAdmin, async (req, res) => {
+    const { requestID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime, returnTime, usedHours } = req.body;
 
-})
+    const newStartDate = startDate.split("T")[0];
+    const newEndDate = endDate.split("T")[0];
+
+    const updateRequestSQL = `
+        UPDATE
+            time_off
+        SET
+           start_date = ?, end_date = ?, reason = ?, leave_early = ?, return_late = ?, leave_time = ?, return_time = ?, total_hours = ?
+        WHERE
+            id = ?
+    `;
+
+    db.query(updateRequestSQL, [newStartDate, newEndDate, reason, leaveEarly, returnLate, leaveTime, returnTime, usedHours, requestID], async (err, results) => {
+        if (err) {
+            console.error("Error updating time off request: ", err);
+
+            return res.status(500).json({
+                success: false,
+                message: "Update time off request error"
+            });
+        }
+
+        console.log("Updated time off request information");
+
+        console.log(results);
+
+        res.status(200).json({
+            success: true,
+            message: "Request information updated"
+        });
+    });
+});
 
 /**
  * @route POST /login
