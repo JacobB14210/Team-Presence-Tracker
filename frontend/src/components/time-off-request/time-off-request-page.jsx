@@ -118,7 +118,7 @@ export function Time() {
             }
         }
 
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/request-off`, { // Create a time off reqeust
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/create-request`, { // Create a time off reqeust
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

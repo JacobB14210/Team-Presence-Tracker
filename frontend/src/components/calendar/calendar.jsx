@@ -44,7 +44,7 @@ export function Calendar() {
 
         const getRequest = async () => {
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/date-approved?date=${date}`, { // Get all requests for the selected day
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/selected-date?date=${date}`, { // Get all requests for the selected day
                     headers: {
                         Authorization: `Bearer ${currentUser.token}`
                     }

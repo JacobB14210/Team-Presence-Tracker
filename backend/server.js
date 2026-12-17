@@ -484,7 +484,7 @@ app.get("/all-users", authenticateToken, requireAdmin, (req, res) => {
 });
 
 /**
- * @route GET /date-approved
+ * @route GET /selected-date
  * 
  * @description Retrieves all time off request information for selected date.
  * 
@@ -493,10 +493,10 @@ app.get("/all-users", authenticateToken, requireAdmin, (req, res) => {
  * @returns {Object} 500 - Internal server error getting approved time off for selected date.
  * @returns {Object} 200 - Successfully retrieved all approved time off request for selected date.
  */
-app.get("/date-approved", authenticateToken, (req, res) => {
+app.get("/selected-date", authenticateToken, (req, res) => {
     const date = req.query.date;
 
-    const getApprovedTimeOffDateSQL = `
+    const getSelectedDateSQL = `
         SELECT
             time_off.id,
             time_off.user_id,
@@ -515,7 +515,7 @@ app.get("/date-approved", authenticateToken, (req, res) => {
             AND status = 'approved'
     `;
 
-    db.query(getApprovedTimeOffDateSQL, [date], (err, results) => {
+    db.query(getSelectedDateSQL, [date], (err, results) => {
         if (err) {
             console.error(`Error getting approved time off for ${date}: `, err);
 
@@ -679,7 +679,7 @@ app.get("/pending", authenticateToken, requireAdmin, (req, res) => {
 /**
  * @route PUT /update-hours
  * 
- * @description Updates and employee's availabel time off balance.
+ * @description Updates and employee's available time off balance.
  * 
  * @middleware authenticateToken - Verifies the user's authentication token.
  * @middleware requireAdmin - Ensures the authenticated user has administrator privileges.
@@ -1018,7 +1018,7 @@ app.post("/create-account", async (req, res) => {
 });
 
 /**
- * @route POST /request-off
+ * @route POST /create-request
  * 
  * @description Creates a new time off request.
  * 
@@ -1035,7 +1035,7 @@ app.post("/create-account", async (req, res) => {
  * @returns {Object} 400 - Insufficient hours or invalid request data.
  * @returns {Object} 201 - Time off request successfully created.
  */
-app.post("/request-off", authenticateToken, async (req, res) => {
+app.post("/create-request", authenticateToken, async (req, res) => {
     const userID = req.user.id;
     const { startDate, endDate, reason, leaveEarly, returnLate, leaveTime, returnTime, usedHours } = req.body;
     
@@ -1064,14 +1064,14 @@ app.post("/request-off", authenticateToken, async (req, res) => {
         newBalance = newBalanceResults.balance;
     }
 
-    const insertTimeSQL = `
+    const insertRequestSQL = `
         INSERT INTO time_off
             (status, user_id, start_date, end_date, reason, leave_early, return_late, leave_time, return_time, total_hours)
         VALUES
             (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(insertTimeSQL, [reason === "Sick" ? "Approved" : "Pending", userID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime || null, returnTime || null, usedHours],
+    db.query(insertRequestSQL, [reason === "Sick" ? "Approved" : "Pending", userID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime || null, returnTime || null, usedHours],
         async (err, results) => {
             if (err) {
                 console.error("Error creating time off request:", err);
@@ -1175,7 +1175,7 @@ app.post("/approve-request", authenticateToken, requireAdmin, (req, res) => {
                 const subtractResults = await subtractHours(employeeID, newBalanceResults.balance, reason);
 
                 if (subtractResults.success) { // Change status of time off request to approve
-                    const approveRequestSQL = `
+                    const updateApproveSQL = `
                         UPDATE
                             time_off
                         SET
@@ -1184,7 +1184,7 @@ app.post("/approve-request", authenticateToken, requireAdmin, (req, res) => {
                             id = ?
                     `;
 
-                    db.query(approveRequestSQL, [requestID], (err, results) => {
+                    db.query(updateApproveSQL, [requestID], (err, results) => {
                         if (err) {
                             console.error("Error approving request:", err);
                             
@@ -1245,7 +1245,7 @@ app.post("/approve-request", authenticateToken, requireAdmin, (req, res) => {
 app.post("/deny-request", authenticateToken, requireAdmin, (req, res) => {
     const { id } = req.body;
 
-    const denyRequstSQL = `
+    const updateDenySQL = `
         UPDATE
             time_off
         SET
@@ -1253,7 +1253,7 @@ app.post("/deny-request", authenticateToken, requireAdmin, (req, res) => {
         WHERE id = ?
     `;
 
-    db.query(denyRequstSQL, [id], (err, results) => {
+    db.query(updateDenySQL, [id], (err, results) => {
         if (err) {
             console.error("Error changing status of request: ", err);
 
