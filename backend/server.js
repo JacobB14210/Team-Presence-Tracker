@@ -630,14 +630,14 @@ app.get("/request-history", authenticateToken, (req, res) => {
 });
 
 /**
- * @route GET /pending
+ * @route GET /all-pending
  * 
  * @description Gets all the time off requests that are pending.
  * 
  * @returns {Object} 500 - Internal server error getting pending time off requests.
  * @returns {Object} 200 - Retrieved all pending time off requests.
  */
-app.get("/pending", authenticateToken, requireAdmin, (req, res) => {
+app.get("/all-pending", authenticateToken, requireAdmin, (req, res) => {
     const getAllPendingSQL = `
         SELECT
             time_off.id,
@@ -671,6 +671,48 @@ app.get("/pending", authenticateToken, requireAdmin, (req, res) => {
 
         res.status(200).json({
             success: true,
+            requests: results
+        });
+    });
+});
+
+/**
+ * @route GET /all-past
+ * 
+ * @description
+ */
+app.get("/all-past", authenticateToken, requireAdmin, (req, res) => {
+    const getAllPastSQL = `
+        SELECT
+            time_off.*,
+            users.name
+        FROM
+            time_off
+        JOIN
+            users
+                ON
+                    time_off.user_id = users.id
+        WHERE
+            time_off.start_date >= DATE_FORMAT(
+            DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+        AND
+            time_off.start_date < DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        AND
+            time_off.status <> 'Pending'
+        ORDER BY
+            time_off.start_date DESC
+    `;
+
+    db.query(getAllPastSQL, (err, results) => {
+        if (err) {
+            console.error(err);
+
+            return res.status(500).json({
+                message: "Failed to retrieve past requests."
+            });
+        }
+
+        res.status(200).json({
             requests: results
         });
     });
@@ -1270,6 +1312,14 @@ app.post("/deny-request", authenticateToken, requireAdmin, (req, res) => {
             message: "Changed status of time off request to deny"
         });
     })
+});
+
+/**
+ * @route DELETE /delete-requests
+ */
+//TODO: Complete delete request endpoint
+app.delete("/delete-requests", authenticateToken, requireAdmin, async (req, res) => {
+    //TODO: Create SQL query
 });
 
 const PORT = process.env.PORT || 5000;
