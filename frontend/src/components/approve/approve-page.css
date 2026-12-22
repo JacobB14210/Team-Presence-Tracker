@@ -124,3 +124,43 @@
     background-color: #10069f;
     border: 2px solid #10069f;
 }
+
+.delete-button {
+    color: #000000;
+    background-color: #ffffff;
+    border: 2px solid #ff0000;
+}
+
+.delete-button:enabled:hover {
+    color: #000000;
+    background-color: #ff0000;
+    border: 2px solid #ff0000;
+}
+
+.delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.request-tabs-container {
+    display: flex;
+    gap: 50px;
+}
+
+.request-tabs-container button {
+    border: none;
+    color: #000000;
+    background-color: #ffffff;
+
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: underline;
+    text-decoration-color: #D8B34A;
+    text-decoration-thickness: 3px;
+
+    cursor: pointer;
+}
+
+.request-tabs-container button:hover {
+    text-decoration-color: #10069f;
+}

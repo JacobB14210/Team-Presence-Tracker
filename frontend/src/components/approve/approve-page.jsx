@@ -233,24 +233,28 @@ export function Approve() {
         setEditedRequest({});
     };
 
-    //TODO: Finish deleteRequest function
     const deleteRequests = async (e) => {
         try {
-            // TODO: Update frontend response
             const response = await fetch(`${import.meta.env.VITE_API_URL}/delete-requests`, {
                 method: "DELETE",
                 headers: {
+                    "Content-Type": "application/json",
                     Authorization: `Bearer ${currentUser.token}`
-                }
+                },
+                body: JSON.stringify({
+                    requestIDs: deleteList
+                })
             });
 
             const data = await response.json();
 
             if (response.status === 200) {
-                //TODO: Add response for success
+                setDeleteList([]);
+                setPastRequests([]);
+                setMessage(data.message);
             }
             else {
-                //TODO: Add response for error
+                setMessage(data.message);
             }
         }
         catch (error) {
@@ -258,11 +262,33 @@ export function Approve() {
         }
     }
 
+    const handleDeleteList = (requestID) => {
+        if (!deleteList.includes(requestID)) {
+            setDeleteList((currentList) => [...currentList, requestID]);
+        }
+        else {
+            setDeleteList((currentList) => currentList.filter((id) => id !== requestID));
+        }
+    }
+
+    const handleMassDelete = (e) => {
+        let newDeleteList;
+
+        if (deleteList.length === 0 || deleteList.length !== pastRequests.length) {
+            newDeleteList = pastRequests.map(({id}) => (id));
+        }
+        else {
+            newDeleteList = [];
+        }
+        setDeleteList(newDeleteList);
+        console.log(newDeleteList);
+    }
+
     return (
         <div className="approve-container">
             <Dashboard />
             <h1>Approve</h1>
-            <div className="request-tabs">
+            <div className="request-tabs-container">
                 <button
                     className={activeTab === "approve" ? "active" : ""}
                     onClick={() => setActiveTab("approve")}>
@@ -381,7 +407,6 @@ export function Approve() {
                                                 </ul>
                                             </div>
                                         )}
-                                        
                                         
                                         <div className="buttons-container">
                                             {editingRequestID === pending.id ? (
@@ -547,9 +572,20 @@ export function Approve() {
                 <>
                     <div className="requests-container">
                         <div className="buttons-container">
-                            <button className="delete-button" onClick={() => deleteRequests()}>
-
+                            <button
+                                className="delete-button"
+                                onClick={() => deleteRequests()}
+                                disabled={deleteList.length < 1}>
+                                Delete
                             </button>
+                            <input
+                                type="checkbox"
+                                checked={
+                                    pastRequests.length > 0 &&
+                                    pastRequests.every(past => deleteList.includes(past.id))
+                                }
+                                onChange={() => handleMassDelete()}>
+                            </input>
                         </div>
                         <div className="requests-list">
                             {pastRequests.length === 0 ? (
@@ -558,7 +594,7 @@ export function Approve() {
                                 </p>
                             ) : (
                                 pastRequests.map((past, index) => (
-                                    <div className="request">
+                                    <div className="request" key={past.id}>
                                         <div className="request-info">
                                             <strong>
                                                 {index + 1}. {past.name}:
@@ -578,6 +614,11 @@ export function Approve() {
                                                 </li>
                                             </ul>
                                         </div>
+                                        <input
+                                            type="checkbox"
+                                            checked={deleteList.includes(past.id)}
+                                            onChange={() => handleDeleteList(past.id)}>
+                                        </input>
                                     </div>
                                 ))
                             )}

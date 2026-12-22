@@ -831,8 +831,6 @@ app.put("/update-request", authenticateToken, requireAdmin, async (req, res) => 
 
         console.log("Updated time off request information");
 
-        console.log(results);
-
         res.status(200).json({
             success: true,
             message: "Request information updated"
@@ -1319,7 +1317,36 @@ app.post("/deny-request", authenticateToken, requireAdmin, (req, res) => {
  */
 //TODO: Complete delete request endpoint
 app.delete("/delete-requests", authenticateToken, requireAdmin, async (req, res) => {
-    //TODO: Create SQL query
+    const { requestIDs } = req.body;
+
+    const placeholders = requestIDs.map(() => "?").join(", ");
+
+    const deleteRequestsSQL = `
+        DELETE FROM
+            time_off
+        WHERE
+            id
+        IN
+            (${placeholders})
+    `;
+
+    db.query(deleteRequestsSQL, requestIDs, (err, results) => {
+        if (err) {
+            console.error("Error deleting list of requests: ", err);
+
+            return res.status(500).json({
+                success: false,
+                message: "Error deleting selected requests"
+            });
+        }
+
+        console.log(`Deleted ${results.affectedRows} requests`);
+
+        res.status(200).json({
+            success: true,
+            message: "Successfully deleted selected requests"
+        });
+    });
 });
 
 const PORT = process.env.PORT || 5000;
