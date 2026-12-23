@@ -36,7 +36,10 @@
 .account-container input {
     border: 2px solid #10069F;
 
-    width: 50px;
+    field-sizing: content;
+
+    min-width: 50px;
+    max-width: 100%;
     padding: 5px;
     
     box-sizing: border-box;

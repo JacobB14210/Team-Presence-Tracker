@@ -735,6 +735,7 @@ app.get("/all-past", authenticateToken, requireAdmin, (req, res) => {
  * 
  * @returns {Object} 400 - Invalid employee id or hour values.
  * @returns {Object} 500 - Internal server error while updating hours.
+ * @returns {Object} 200 - Successfully updated hours of a user
  */
 app.put("/update-hours", authenticateToken, requireAdmin, async (req, res) => {
     const userID = Number(req.query.userID);
@@ -791,18 +792,33 @@ app.put("/update-hours", authenticateToken, requireAdmin, async (req, res) => {
 
         console.log("Successfully changed hours");
 
-        res.json({
+        res.status(200).json({
             success: true,
             message: `Hours updated for ${name}`
         });
     });
 });
 
-//TODO: Implement update request endpoint for updating time off requests in approved tab
 /**
  * @route PUT /update-request
  * 
- * @description
+ * @description Updates information of an already created request.
+ * 
+ * @middleware authenticateToken - Verifies teh user's authentication token.
+ * @middleware requireAdmin - Ensures the authenticated user has administrator privileges.
+ * 
+ * @body {number} requestID - The id of the request being updated.
+ * @body {Date} startDate - Start date of the time off request.
+ * @body {Date} endDate - End date of the time off request.
+ * @body {String} reason - Reasons for the time off request.
+ * @body {Boolean} leaveEarly - If employee wants to leave early.
+ * @body {Boolean} returnLate - If employee wants to return late.
+ * @body {Time} leaveTime - Time the emplyee will leave early.
+ * @body {Time} returnLate - Time the employee will return late.
+ * @body {number} usedHours - Amount of hours used for the time off request.
+ * 
+ * @return {Object} 500 - Internal server error while updating information of a time off request.
+ * @return {Object} 200 - Successfully updated information of a time off request
  */
 app.put("/update-request", authenticateToken, requireAdmin, async (req, res) => {
     const { requestID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime, returnTime, usedHours } = req.body;
@@ -1053,7 +1069,7 @@ app.post("/create-account", async (req, res) => {
                 success: true,
                 message: "Successfully created account"
             });
-        })
+        });
     });
 });
 
@@ -1111,20 +1127,40 @@ app.post("/create-request", authenticateToken, async (req, res) => {
             (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(insertRequestSQL, [reason === "Sick" ? "Approved" : "Pending", userID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime || null, returnTime || null, usedHours],
-        async (err, results) => {
+    db.query(insertRequestSQL, [reason === "Sick" ? "Approved" : "Pending", userID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime || null, returnTime || null, usedHours], async (err, results) => {
+        if (err) {
+            console.error("Error creating time off request:", err);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to create time off request"
+            });
+        }
+
+        const newRequestID = results.insertId;
+
+        console.log("Created a new time off request");
+
+           // Retrieve the newly created request
+        db.query("SELECT * FROM time_off WHERE id = ?", [newRequestID], async (err, requestResults) => {
             if (err) {
-                console.error("Error creating time off request:", err);
+                console.error("Error retrieving new request:", err);
 
                 return res.status(500).json({
                     success: false,
-                    message: "Failed to create time off request"
+                    message: "Request created, but failed to retrieve it."
                 });
             }
 
+            const newRequest = requestResults[0];
+
             // Automatically subtract hours for Sick requests
             if (reason === "Sick") {
-                const subtractResults = await subtractHours(userID, newBalance, reason);
+                const subtractResults = await subtractHours(
+                    userID,
+                    newBalance,
+                    reason
+                );
 
                 if (!subtractResults.success) {
                     return res.status(500).json({
@@ -1132,21 +1168,15 @@ app.post("/create-request", authenticateToken, async (req, res) => {
                         message: subtractResults.message
                     });
                 }
-
-                return res.status(200).json({
-                    success: true,
-                    message: "Sick request approved and hours subtracted"
-                });
             }
-
-            console.log("Created a new time off request");
 
             return res.status(200).json({
                 success: true,
-                message: "Time off request submitted"
+                message: "Time off request successfully created",
+                request: newRequest
             });
-        }
-    );
+        });
+    });
 });
 
 /**
@@ -1162,7 +1192,7 @@ app.post("/create-request", authenticateToken, async (req, res) => {
  * @returns {Object} 500 - Error getting time off request data and changing status of time off request.
  * @returns {Object} 404 - Error finding time off request data.
  * @returns {Object} 400 - Eror processing time off request and user's balance.
- * @returns {Object} 200 - successfully approved time off request.
+ * @returns {Object} 200 - Successfully approved time off request.
  */
 app.post("/approve-request", authenticateToken, requireAdmin, (req, res) => {
     const { requestID } = req.body;
@@ -1314,8 +1344,17 @@ app.post("/deny-request", authenticateToken, requireAdmin, (req, res) => {
 
 /**
  * @route DELETE /delete-requests
+ * 
+ * @description Deletes a submitted time off request from previous months.
+ * 
+ * @middleware authenticateToken - Verifies the user's authentication token.
+ * @middleware requireAdmin - Ensures the authenticated user has administrator privileges.
+ * 
+ * @body {number[]} requestIDS - List of time off request ids that are selected for deletion.
+ * 
+ * @returns {Obejct} 500 - Internal server error while deleting selecated time off requests.
+ * @return {Object} 200 - Successfully deleted selected time off requests.
  */
-//TODO: Complete delete request endpoint
 app.delete("/delete-requests", authenticateToken, requireAdmin, async (req, res) => {
     const { requestIDs } = req.body;
 
