@@ -1089,7 +1089,7 @@ app.post("/create-account", async (req, res) => {
  * 
  * @returns {Object} 500 - Internal server error while creating the request.
  * @returns {Object} 400 - Insufficient hours or invalid request data.
- * @returns {Object} 201 - Time off request successfully created.
+ * @returns {Object} 200 - Time off request successfully created.
  */
 app.post("/create-request", authenticateToken, async (req, res) => {
     const userID = req.user.id;
@@ -1127,40 +1127,20 @@ app.post("/create-request", authenticateToken, async (req, res) => {
             (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(insertRequestSQL, [reason === "Sick" ? "Approved" : "Pending", userID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime || null, returnTime || null, usedHours], async (err, results) => {
-        if (err) {
-            console.error("Error creating time off request:", err);
-
-            return res.status(500).json({
-                success: false,
-                message: "Failed to create time off request"
-            });
-        }
-
-        const newRequestID = results.insertId;
-
-        console.log("Created a new time off request");
-
-           // Retrieve the newly created request
-        db.query("SELECT * FROM time_off WHERE id = ?", [newRequestID], async (err, requestResults) => {
+    db.query(insertRequestSQL, [reason === "Sick" ? "Approved" : "Pending", userID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime || null, returnTime || null, usedHours],
+        async (err, results) => {
             if (err) {
-                console.error("Error retrieving new request:", err);
+                console.error("Error creating time off request:", err);
 
                 return res.status(500).json({
                     success: false,
-                    message: "Request created, but failed to retrieve it."
+                    message: "Failed to create time off request"
                 });
             }
 
-            const newRequest = requestResults[0];
-
             // Automatically subtract hours for Sick requests
             if (reason === "Sick") {
-                const subtractResults = await subtractHours(
-                    userID,
-                    newBalance,
-                    reason
-                );
+                const subtractResults = await subtractHours(userID, newBalance, reason);
 
                 if (!subtractResults.success) {
                     return res.status(500).json({
@@ -1168,15 +1148,21 @@ app.post("/create-request", authenticateToken, async (req, res) => {
                         message: subtractResults.message
                     });
                 }
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Sick request approved and hours subtracted"
+                });
             }
+
+            console.log("Created a new time off request");
 
             return res.status(200).json({
                 success: true,
-                message: "Time off request successfully created",
-                request: newRequest
+                message: "Time off request submitted"
             });
-        });
-    });
+        }
+    );
 });
 
 /**

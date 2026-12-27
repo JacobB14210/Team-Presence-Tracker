@@ -148,9 +148,6 @@ export function Time() {
             setLeaveTime("");
             setReturnTime("");
             setUsedHours(0);
-
-            setHistory((currentHistory) => [
-                ...currentHistory,{ ...data.request}]);
         }
 
         setMessage(data.message);
