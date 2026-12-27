@@ -42,21 +42,26 @@ npm start
 
 ## Implemented Features
 - Create Account
-  - Account creation using full name, email, and password
+  - Create accounts using full name, email, and password
 - Login
   - Login manually using credentials
   - Login using google
 - Calendar
   - Displays approved time off requests from users for selected day
 - Approve (Admin)
-  - Admin can approve or deny time off requests
+  - Approve Requests Tab
+    - Approve or deny time off requests
+    - Edits approved and pending time off requests
+  - Past Requests
+    - Displays time off requests from previous months
+    - Select and delete time off requests
 - Accounts (Admin)
   - Displays employee accounts and amount of hours they have
-  - Can change the hours for that employee's account
+  - Changes the hours for that employee's account
 - Time Off Request
-  - Submit a time off request includeing start/end date, leave/return time, and reason
+  - Submit a time off request including start/end date, leave/return time, reason, and total hours
   - Displays hours balance for your account
-  - Displays the history and status of time off requests submited
+  - Displays the history and status of time off requests submited for that user
 
 ## Possible Errors and Fix
 
