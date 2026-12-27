@@ -798,11 +798,26 @@ app.put("/update-hours", authenticateToken, requireAdmin, async (req, res) => {
     });
 });
 
-//TODO: Implement update request endpoint for updating time off requests in approved tab
 /**
  * @route PUT /update-request
  * 
- * @description
+ * @description Updates information of a selected time off request
+ * 
+ * @middleware authenticateToken - Verifies the user's authentication token.
+ * @middleware requireAdmin - Ensures the authenticated user has administrator privileges.
+ * 
+ * @body {number} requestID - The id of the updated request.
+ * @body {Date} startDate - Start date of the time off request.
+ * @body {Date} endDate - End date of the time off request.
+ * @body {String} reason - Reasons for the time off request.
+ * @body {Boolean} leaveEarly - If employee wants to leave early.
+ * @body {Boolean} returnLate - If employee wants to return late.
+ * @body {Time} leaveTime - Time the emplyee will leave early.
+ * @body {Time} returnLate - Time the employee will return late.
+ * @body {number} usedHours - Amount of hours used for the time off request.
+ * 
+ * @returns {Object} 500 - Internal server error updating the information of a time off request.
+ * @returns {Object} 200 - Successfully updated the information of a time off request.
  */
 app.put("/update-request", authenticateToken, requireAdmin, async (req, res) => {
     const { requestID, startDate, endDate, reason, leaveEarly, returnLate, leaveTime, returnTime, usedHours } = req.body;
@@ -1314,8 +1329,17 @@ app.post("/deny-request", authenticateToken, requireAdmin, (req, res) => {
 
 /**
  * @route DELETE /delete-requests
+ * 
+ * @description Deletes a list of selected time off requests from previous months.
+ * 
+ * @middleware authenticateToken - Verifies the user's authentication token.
+ * @middleware requireAdmin - Ensures the authenticated user has administrator privileges.
+ * 
+ * @body {number[]} requestIDs - List of time off request's id to be deleted.
+ * 
+ * @returns {Object} 500 - Internal server error deleting selected time off requests.
+ * @returns {Object} 200 - Successfully deleted selected time off requests.
  */
-//TODO: Complete delete request endpoint
 app.delete("/delete-requests", authenticateToken, requireAdmin, async (req, res) => {
     const { requestIDs } = req.body;
 

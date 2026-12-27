@@ -157,10 +157,15 @@
     text-decoration: underline;
     text-decoration-color: #D8B34A;
     text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
 
     cursor: pointer;
 }
 
 .request-tabs-container button:hover {
+    text-decoration-color: #10069f;
+}
+
+.request-tabs-container .active {
     text-decoration-color: #10069f;
 }
